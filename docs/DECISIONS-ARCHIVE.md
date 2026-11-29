@@ -82,3 +82,10 @@ This English archive keeps the decisions that still guide the code and identifie
 - Discrete Math (2026-11-13): the vault lessons reach W11 (Beneš networks, Euler tours, digraphs and walk counting, relations, annuities and geometric sums). The midterm covered material up to spanning trees, so the final covers only later material. The form follows the midterm and the teacher's words: definitions, short answers, and short proofs. 4 questions, 200 points, 60 minutes: 4 definitions (40), 5 short answers with numbers (50), an annuity question (50), and one induction proof (60). Brute-force oracle tests check every computed answer, and 5 mutations make them fail. Network section numbers are chapter-level because the MCS 2017 section numbers are not checked.
 - Trade-off: the outline is a Markdown file, not an app screen. A screen is a new control and needs the learner's approval.
 
+**D76. Exams up to class week 13 (2026-11-29).**
+
+- The learner asked to bring the Exlab exams up to the latest class. Logic Circuit (Mano 5.7–5.8) and Linear Algebra (Strang 5.1–5.3) already covered week 13.
+- C adds 13 templates for weeks 11–13 (files 2, dynamic memory, linked lists, stacks) in `prog/src/logic/c-templates-w11.js`, from the lesson notes. clang gives every answer, and an independent solver test checks each one. The C bank is now generated with Linux clang; earlier entries did not change.
+- Discrete Math adds week 13 (solving recurrences): three definitions, a merge sort count, a linear recurrence by the characteristic equation, and the Hanoi closed-form proof. Oracles: a real merge sort over all permutations (n ≤ 7) and a known closed form; iteration of the recurrence.
+- The ~ and O short answers now share one slot, so week 13 has its own slot. The definitions question still asks one asymptotic definition.
+
