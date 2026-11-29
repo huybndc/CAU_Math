@@ -18,9 +18,11 @@ Dạng đề: theo lời giáo trong giờ. Câu khái niệm trả lời ngắn
 | 8 | Đệ quy: tháp Hà Nội, trường hợp cơ sở, ba giai đoạn, hệ thức truy hồi | W12 (2026-11-20) | Định nghĩa; liệt kê các bước với 3 đĩa; số bước với 4 đĩa từ ba giai đoạn |
 | 9 | Kẹp tổng bằng tích phân (hàm tăng, hàm giảm); số điều hòa; cận của $n!$ | W11–W12 | Cận trên và cận dưới của $S$; $H_n=\Theta(\ln n)$; $n^n/e^{n-1}\le n!\le n^{n+1}/e^{n-1}$ |
 | 10 | Ký hiệu tiệm cận $\sim$, $O$, $\Omega$, $\Theta$ | W11–W12 | Định nghĩa; tính giới hạn $f/g$; tìm $c$ và $x_0$. Lưu ý (theo trí nhớ, không có bản ghi): giáo nói chứng minh một mệnh đề Big O bằng quy nạp thì 0 điểm; phải dùng định nghĩa với $c$ và $x_0$ |
-| 11 | Giải truy hồi: dạng đóng $T_n=2^n-1$ (đoán rồi quy nạp, khai triển); merge sort $T_n=2T_{n/2}+n-1$, có sàn và trần; hệ thức chia để trị; hệ thức tuyến tính thuần nhất, phương trình đặc trưng, Fibonacci | W13 (2026-11-24, 11-27) | Định nghĩa dạng đóng, hệ thức chia để trị, phương trình đặc trưng; tính $T(n)$ của merge sort; giải $f(n)=af(n-1)+bf(n-2)$ với hai nghiệm nguyên khác nhau; chứng minh $T_n=2^n-1$ bằng quy nạp |
+| 11 | Quy tắc đếm | W13 | Quy tắc tổng, tích, chia, phần bù; chỉnh hợp có lặp; tổ hợp |
+| 12 | Nguyên lý pigeonhole và đồng nhất thức Pascal | W13 | Phát biểu chính xác; giải thích bằng cách đếm; dùng trong chứng minh |
+| 13 | Giải truy hồi: dạng đóng $T_n=2^n-1$ (đoán rồi quy nạp, khai triển); merge sort $T_n=2T_{n/2}+n-1$, có sàn và trần; hệ thức chia để trị; hệ thức tuyến tính thuần nhất, phương trình đặc trưng, Fibonacci | W13 (2026-11-24, 11-27) | Định nghĩa dạng đóng, hệ thức chia để trị, phương trình đặc trưng; tính $T(n)$ của merge sort; giải $f(n)=af(n-1)+bf(n-2)$ với hai nghiệm nguyên khác nhau; chứng minh $T_n=2^n-1$ bằng quy nạp |
 
-Chưa học (sẽ thêm vào đề cương và đề khi lớp học tới): các quy tắc đếm. Buổi W10 chỉ mở đầu bằng việc đếm thời gian và bộ nhớ, chưa có công thức nên đề không hỏi.
+Đã thêm ngày 2026-11-24: các quy tắc đếm, nguyên lý pigeonhole và đồng nhất thức Pascal.
 
 ## Lịch ôn (tuần 12 bắt đầu 2026-11-16)
 
@@ -28,10 +30,10 @@ Chưa học (sẽ thêm vào đề cương và đề khi lớp học tới): cá
 |---|---|---|---|
 | 12 | 11-16 | Chủ đề 1–2: mạng, Beneš | 1 đề Exlab, làm câu 2 (a, b) và tự chứng minh Beneš |
 | 13 | 11-23 | Chủ đề 3–6: Euler, đồ thị có hướng, quan hệ | 1 đề Exlab, làm câu 1 và câu 2 |
-| 14 | 11-30 | Chủ đề 7–11: annuity, đệ quy, giải truy hồi, kẹp tổng bằng tích phân, ký hiệu tiệm cận | 1 đề Exlab, làm câu 2 (phần tiệm cận), câu 3 và câu 4 |
+| 14 | 11-30 | Chủ đề 7–13: annuity, đệ quy, đếm, giải truy hồi, kẹp tổng bằng tích phân, ký hiệu tiệm cận | 1 đề Exlab, làm câu 2 (phần tiệm cận), câu 3 và câu 4 |
 | 15 | 12-07 | Điểm yếu của tuần 12–14 | 2 đề Exlab trọn vẹn, bấm giờ 60 phút |
 | 16 | 12-14 | Thi (ngày chưa rõ) | Xem lại định nghĩa và các chứng minh đã sai |
 
 ## Đề Exlab
 
-Mỗi mã đề cho 4 câu, 200 điểm, 60 phút: 4 định nghĩa, trong đó 1 định nghĩa về ký hiệu tiệm cận (40); 5 câu trả lời ngắn (50): mạng hoặc Beneš, Euler hoặc walk, quan hệ, thời gian gấp đôi hoặc tháp Hà Nội, giới hạn $f/g$ cho $\sim$ hoặc $O$ với $c$, $x_0$, và merge sort hoặc hệ thức tuyến tính (W13); annuity hoặc kẹp tổng bằng tích phân (50); một chứng minh (60): ưu tiên chứng minh Beneš bằng quy nạp (khoảng 40% mã đề); mã còn lại có một trong năm chứng minh khác (đường đi, tổng cấp số nhân, $T_n=2^n-1$ của tháp Hà Nội, kẹp tổng bằng tích phân, Big Theta). Không có chứng minh Big O bằng quy nạp; câu Big O có ghi chú của giáo. Định nghĩa có thể hỏi thêm trường hợp cơ sở, đệ quy, hệ thức truy hồi, dạng đóng, hệ thức chia để trị, phương trình đặc trưng. Số câu, điểm và thời gian không đổi. Đây là đề tự soạn, không phải đề thật của giáo.
+Mỗi mã đề cho 4 câu, 200 điểm, 60 phút: định nghĩa và quy tắc có tên (40); 5 câu trả lời ngắn (50): mạng hoặc Beneš, Euler hoặc walk, quan hệ / thời gian gấp đôi / tháp Hà Nội, $\sim$ hoặc $O$, và merge sort hoặc hệ thức tuyến tính (W13); annuity, kẹp tổng bằng tích phân, hoặc quy tắc đếm (50); một chứng minh (60). Chứng minh Beneš bằng quy nạp vẫn có trọng số 40%. Các mã còn lại lấy từ ngân hàng chứng minh về walk, tổng, cận tích phân, Big Theta, tổng số lẻ, đồng nhất thức tổ hợp, hoặc $T_n=2^n-1$ của tháp Hà Nội. Định nghĩa có thể hỏi dạng đóng, hệ thức chia để trị, phương trình đặc trưng. Không có chứng minh Big O bằng quy nạp. Mỗi ý có thang điểm theo bước. Số câu, điểm và thời gian không đổi. Đây là đề tự soạn, không phải đề thật của giáo.
