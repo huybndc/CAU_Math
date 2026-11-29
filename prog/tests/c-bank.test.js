@@ -60,6 +60,35 @@ describe('bộ giải độc lập: lô tuần 6–9 khớp clang', () => {
       expect(runC(v.show).out.trim()).toBe(`1 ${xs.at(-1)}`);
     });
   });
+  it('weeks 11–13: files 2, dynamic memory, linked lists, stacks', () => {
+    // A small list model: insertAfter stops on the key or on the last node.
+    const insertAfter = (xs, key, v) => { const i = xs.indexOf(key); const at = i < 0 ? xs.length : i + 1; return [...xs.slice(0, at), v, ...xs.slice(at)]; };
+    each('pred-fseek', ([t, k]) => `${t[k]} ${k + 1}\n${t.at(-2)} ${t[0]} 1`);
+    each('fill-fgets-count', ([ws]) => `${ws.length} ${Math.max(...ws.map(w => w.length)) + 1}`);
+    each('write-bin-struct', ([rs]) => { const best = rs.reduce((b, r) => (r[1] > b[1] ? r : b)); return `${rs.length}\n${rs.length} ${best[0]} ${best[1]}`; });
+    each('pred-realloc', ([n, m, k]) => {
+      const p = Array.from({ length: n }, (_, i) => (i + 1) * k);
+      while (p.length < m) p.push(p.at(-1) + 1);
+      return `${p.at(-1)} ${p.reduce((s, x) => s + x, 0)}\n0 ${k}`;
+    });
+    each('err-malloc-strlen', ([w]) => `${w} ${w.length}`);
+    each('fill-create-node', ([a, b, c]) => `${b} ${a + b + c}`);
+    each('fill-delete-node', ([names, key]) => `${[...names].reverse().filter(s => s !== key).join(' ')}`);
+    each('fix-append-null', ([xs]) => `${xs.length} ${xs.at(-1)}`);
+    each('pred-insert-after', ([xs, k1, x, k2, y]) => {
+      const l1 = insertAfter(xs, k1, x), l2 = insertAfter(l1, k2, y), l3 = [l2[0], ...l2.slice(2)];
+      return [l1, l2, l3].map(l => l.join(' ')).join(' \n');
+    });
+    each('fix-stack-size', ([s]) => `${s.length} ${s.at(-1)}`);
+    each('write-push-pop', ([ops]) => {
+      const st = [], popped = [];
+      ops.forEach(o => { if (o > 0) st.push(o); else if (st.length) popped.push(st.pop()); });
+      return `${[...popped, '|', ...st.reverse()].join(' ')}`;
+    });
+    each('stack-array', ([a, b, c, d]) => `${c} ${d} ${b} 0`);
+    // The wrong stack program prints one item too few.
+    TEMPLATES.find(t => t.id === 'fix-stack-size').params.forEach(([s], i) => expect(byId[`fix-stack-size-${i}`].badOut.trim()).toBe(`${s.length - 1} ${s.at(-1)}`));
+  });
   it('tuần 6–7', () => {
     each('str-eq', ([x, y]) => `0 1 ${x === y ? 1 : 0}`);
     each('mcq-scanf-string', ([s]) => s.split(' ')[0]);
@@ -136,6 +165,11 @@ describe('bộ giải độc lập: mẫu khó D73 khớp clang', () => {
 describe('đề thi thử Lập trình C (D73)', () => {
   const seeds = Array.from({ length: 30 }, (_, i) => i * 7919);
   const typeOf = q => (q.facts.kind === 'multi' ? q.facts.type : q.facts.kind);
+  it('every template topic has a source label: no exam prints "undefined"', () => {
+    const topics = [...new Set(TEMPLATES.map(t => t.topic))];
+    for (const seed of Array.from({ length: 80 }, (_, i) => i * 104729 + 1)) expect(JSON.stringify(buildMock(PROG_MOCK, seed)), `seed ${seed}`).not.toMatch(/Week \d+, undefined/);
+    expect(topics.length).toBeGreaterThan(8);
+  });
   it('20 câu, 35–40 ý, mỗi câu 1–3 ý, tổng 100 điểm; có trắc nghiệm', () => {
     for (const seed of seeds) {
       const ex = buildMock(PROG_MOCK, seed), n = ex.questions.flatMap(q => q.parts).length;

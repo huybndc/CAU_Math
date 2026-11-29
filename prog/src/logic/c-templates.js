@@ -8,6 +8,7 @@
 import { lines, BASE_TEMPLATES } from './c-templates-base.js';
 import { W9_TEMPLATES } from './c-templates-w9.js';
 import { W10_TEMPLATES } from './c-templates-w10.js';
+import { W11_TEMPLATES } from './c-templates-w11.js';
 import { HARD_TEMPLATES } from './c-templates-hard.js';
 import { HARD2_TEMPLATES } from './c-templates-hard2.js';
 import { THEORY_TEMPLATES } from './c-templates-theory.js';
@@ -337,6 +338,7 @@ export const TEMPLATES = [
   ...BASE_TEMPLATES,
   ...W9_TEMPLATES,
   ...W10_TEMPLATES,
+  ...W11_TEMPLATES,
   ...HARD_TEMPLATES,
   ...HARD2_TEMPLATES,
   ...THEORY_TEMPLATES,

@@ -41,10 +41,10 @@ describe('exam frame', () => {
       ex.questions.flatMap(q => q.parts).forEach(p => { if (p.facts.kind) kinds.add(p.facts.kind); if (p.facts.id) ids.add(p.facts.id); });
       ex.questions.forEach(q => q.refs.forEach(r => expect(r.sec, s).toBeTruthy()));
     }
-    expect([...kinds].sort()).toEqual(['annuity', 'benes', 'bigO', 'bounds', 'count-combination', 'count-division', 'count-product', 'doubling', 'euler', 'hanoi', 'net', 'relation', 'tilde', 'walks']);
-    for (const id of ['tilde', 'bigO', 'theta', 'basecase', 'recursion', 'recurrence', 'sum-rule', 'product-rule', 'division-rule', 'pigeonhole', 'pascal', 'sqrt', 'recip', 'logn']) expect(ids.has(id), id).toBe(true);
+    expect([...kinds].sort()).toEqual(['annuity', 'benes', 'bigO', 'bounds', 'count-combination', 'count-division', 'count-product', 'doubling', 'euler', 'hanoi', 'linrec', 'mergesort', 'net', 'relation', 'tilde', 'walks']);
+    for (const id of ['tilde', 'bigO', 'theta', 'basecase', 'recursion', 'recurrence', 'closedform', 'divconq', 'chareq', 'sum-rule', 'product-rule', 'division-rule', 'pigeonhole', 'pascal', 'sqrt', 'recip', 'logn']) expect(ids.has(id), id).toBe(true);
   });
-  it('Beneš proof is favored: 30–50% of 200 seeds, all five proofs appear; the weight is checked (mutation)', () => {
+  it('Beneš proof is favored: 30–50% of 200 seeds, all eight proofs appear; the weight is checked (mutation)', () => {
     const share = weight => {
       const ids = Array.from({ length: 200 }, (_, i) => makeProof(seededRandom(i * 7919 + 3), weight).parts[0].facts.id);
       return { frac: ids.filter(x => x === 'benes').length / ids.length, ids: new Set(ids) };
@@ -52,7 +52,7 @@ describe('exam frame', () => {
     const real = share(BENES_WEIGHT);
     expect(real.frac).toBeGreaterThanOrEqual(0.3);
     expect(real.frac).toBeLessThanOrEqual(0.5);
-    expect([...real.ids].sort()).toEqual(['benes', 'bigtheta', 'bounds', 'geometric', 'odd-sum', 'pascal-sum', 'walks']);
+    expect([...real.ids].sort()).toEqual(['benes', 'bigtheta', 'bounds', 'geometric', 'hanoiclosed', 'odd-sum', 'pascal-sum', 'walks']);
     expect(BENES_WEIGHT).toBe(0.4);
     // mutation: weight 1 makes every proof Beneš, so the share bounds must fail
     expect(share(1).frac).toBeGreaterThan(0.5);
@@ -319,5 +319,54 @@ describe('new final scope: integral bounds and asymptotic notation (MCS 9.3–9.
     each('tilde', f => expect(f.limit + 1).not.toBeCloseTo(f.a / f.c, 6));
     each('bigO', f => { const x = 1; expect(f.a * x ** f.d + f.b * x ** (f.d - 1)).toBeGreaterThan((f.c - 1) * x ** f.d); });
     each('doubling', f => expect((1 + f.p) ** (f.t + 0.5)).not.toBeCloseTo(2, 3));
+  });
+});
+
+describe('week 13: solving recurrences (MCS 10.1–10.3)', () => {
+  // Oracle 1: run a real merge sort on every permutation (n <= 7) and take the most comparisons.
+  const comparisons = arr => {
+    let c = 0;
+    const sort = a => {
+      if (a.length <= 1) return a;
+      const mid = Math.ceil(a.length / 2), L = sort(a.slice(0, mid)), R = sort(a.slice(mid)), out = [];
+      while (L.length && R.length) { c++; out.push(L[0] <= R[0] ? L.shift() : R.shift()); }
+      return [...out, ...L, ...R];
+    };
+    sort(arr);
+    return c;
+  };
+  const perms = n => (n === 0 ? [[]] : perms(n - 1).flatMap(p => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n, ...p.slice(i)])));
+  const worstByRun = n => Math.max(...perms(n).map(comparisons));
+  // Oracle 2 (any n): the known closed form for top-down merge sort, n·ceil(lg n) − 2^ceil(lg n) + 1.
+  const worstFormula = n => { const k = Math.ceil(Math.log2(n)); return n * k - 2 ** k + 1; };
+
+  it('merge sort: the answer is the most comparisons of a real merge sort', () => {
+    for (let n = 2; n <= 7; n++) expect(worstFormula(n), `n=${n}`).toBe(worstByRun(n));
+    each('mergesort', (f, p) => {
+      expect(f.steps).toBe(worstFormula(f.n));
+      if (f.n <= 7) expect(f.steps).toBe(worstByRun(f.n));
+      expect(p.a.join(' ')).toContain(`= ${f.steps}$`);
+    });
+  });
+  it('linear recurrence: roots solve the characteristic equation and the closed form equals iteration', () => {
+    each('linrec', (f, p) => {
+      const seq = [f.f0, f.f1];
+      for (let n = 2; n <= 8; n++) seq.push(f.a * seq[n - 1] + f.b * seq[n - 2]);
+      f.roots.forEach(x => expect(x * x - f.a * x - f.b).toBe(0));
+      expect(f.roots[0]).not.toBe(f.roots[1]);
+      for (let n = 0; n <= 8; n++) expect(f.c[0] * f.roots[0] ** n + f.c[1] * f.roots[1] ** n, `n=${n}`).toBe(seq[n]);
+      expect(f.f4).toBe(seq[4]);
+      expect(p.a.at(-1)).toContain(`f(4) = ${seq[4]}`);
+    });
+  });
+  it('mutation: a wrong count, root or constant fails the check', () => {
+    each('mergesort', f => expect(f.steps + 1).not.toBe(worstFormula(f.n)));
+    expect(worstFormula(6) + 1).not.toBe(worstByRun(6));
+    each('linrec', f => {
+      const r = f.roots[0] + 1;
+      if (r !== f.roots[1]) expect(r * r - f.a * r - f.b).not.toBe(0);
+      // roots are never 0, so a changed c1 changes f(1)
+      expect((f.c[0] + 1) * f.roots[0] + f.c[1] * f.roots[1]).not.toBe(f.f1);
+    });
   });
 });

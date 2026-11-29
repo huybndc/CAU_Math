@@ -90,3 +90,10 @@ This English archive keeps the decisions that still guide the code and identifie
 - Logic Circuit keeps four questions, 200 points, 60 minutes, and all-or-nothing marking. The second slot can ask RAM and ROM. The third slot can ask a universal register. Existing Chapter 5 forms stay available.
 - The change does not add slides, PDFs, or cross-repository code.
 
+**D77. Exams up to class week 13 (2026-11-29).**
+
+- The learner asked to bring the Exlab exams up to the latest class. Logic Circuit and Linear Algebra already covered week 13 (D75, D76).
+- C adds 13 templates for weeks 11–13 (files 2, dynamic memory, linked lists, stacks) in `prog/src/logic/c-templates-w11.js`, from the lesson notes. clang gives every answer, and an independent solver test checks each one. The C bank is now generated with Linux clang; earlier entries did not change.
+- Discrete Math adds week 13 (solving recurrences): three definitions, a merge sort count, a linear recurrence by the characteristic equation, and the Hanoi closed-form proof. Oracles: a real merge sort over all permutations (n ≤ 7) and a known closed form; iteration of the recurrence. Each new part uses the D76 rubrics.
+- The ~ and O short answers now share one slot, so week 13 has its own slot. The definitions question still asks one asymptotic definition.
+
