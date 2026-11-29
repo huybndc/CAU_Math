@@ -165,6 +165,11 @@ describe('bộ giải độc lập: mẫu khó D73 khớp clang', () => {
 describe('đề thi thử Lập trình C (D73)', () => {
   const seeds = Array.from({ length: 30 }, (_, i) => i * 7919);
   const typeOf = q => (q.facts.kind === 'multi' ? q.facts.type : q.facts.kind);
+  it('every template topic has a source label: no exam prints "undefined"', () => {
+    const topics = [...new Set(TEMPLATES.map(t => t.topic))];
+    for (const seed of Array.from({ length: 80 }, (_, i) => i * 104729 + 1)) expect(JSON.stringify(buildMock(PROG_MOCK, seed)), `seed ${seed}`).not.toMatch(/Week \d+, undefined/);
+    expect(topics.length).toBeGreaterThan(8);
+  });
   it('20 câu, 35–40 ý, mỗi câu 1–3 ý, tổng 100 điểm; có trắc nghiệm', () => {
     for (const seed of seeds) {
       const ex = buildMock(PROG_MOCK, seed), n = ex.questions.flatMap(q => q.parts).length;
