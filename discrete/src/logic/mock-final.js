@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------
    PRACTICE FINAL EXAM (Discrete Math), pure. Scope = class after the midterm (D75): communication networks (Beneš),
    Euler tours, directed graphs and walk counting, relations, sums (annuities, geometric series), bounds on sums by
-   integrals, asymptotic notation (~, O, Θ), and recursion (Towers of Hanoi, class of week 12). Counting rules are not taught yet, so they are not asked.
+   integrals, asymptotic notation (~, O, Θ), recursion (Towers of Hanoi, class of week 12), and solving recurrences
+   (week 13: Hanoi closed form, merge sort, linear homogeneous recurrences). Counting rules are not taught yet, so they are not asked.
    Form follows the midterm: definitions, short answers, short proofs. English text, LaTeX $…$; facts = raw data for tests.
    Section numbers follow MCS (MIT 6.042J, 2017); "11" and "10" are chapter-level where the section is not checked.
    --------------------------------------------------------------- */
@@ -17,6 +18,7 @@ const num = (a, c) => { const g = gcd(a, c), [n, d] = [a / g, c / g]; return d =
 const NET = ['11', 'Communication networks'], DIG = ['10', 'Directed graphs and partial orders'], SUM = ['14.1', 'The value of an annuity'];
 const EUL = ['12', 'Simple graphs (Euler tours)'], REL = ['10', 'Directed graphs: relations'];
 const REC = ['10.1', 'Towers of Hanoi (course reading)'];
+const DCR = ['10.2', 'Merge sort (divide-and-conquer recurrences)'], LIN = ['10.3', 'Linear recurrences'];
 const BIGO_NOTE = r`Note (from class, as remembered): a proof of a Big O claim by induction scores 0. Use the definition with constants c and x0.`;
 const APP = ['9.3', 'Approximating sums'], ASY = ['9.7', 'Asymptotic notation'], HAR = ['9.4', 'Hanging out over the edge (harmonic numbers)'], PRD = ['9.6', 'Products (n!)'];
 
@@ -36,6 +38,13 @@ const DEFS = [
   { id: 'recursion', ref: REC, q: r`Define recursion (a recursive solution) and name its two parts.`, a: [r`Recursion solves a problem by using the solution of the same problem on a smaller input (a subproblem). It has a base case that stops the chain and a recursive step that reduces the problem to smaller ones.`] },
   { id: 'recurrence', ref: REC, q: r`Define a recurrence. Give the one for the number of moves $T(n)$ of the three-phase Towers of Hanoi method.`,
     a: [r`A recurrence gives a value of a sequence in terms of smaller values of the same sequence.`, r`The three phases move $n-1$ disks, then $1$ disk, then $n-1$ disks again, so $T(n) = 2T(n-1) + 1$ with $T(0) = 0$.`] },
+  // Week 13: solving recurrences (MCS 10.1–10.3).
+  { id: 'closedform', ref: REC, q: r`Define a closed form of a recurrence. Give the closed form of the Towers of Hanoi recurrence $T_n = 2T_{n-1} + 1$, $T_1 = 1$.`,
+    a: [r`A closed form gives $T_n$ directly as a formula in $n$, with no earlier values of the sequence.`, r`$T_n = 2^n - 1$.`] },
+  { id: 'divconq', ref: DCR, q: r`Define a divide-and-conquer recurrence. Give the one for the most comparisons $T_n$ of merge sort ($n$ a power of $2$).`,
+    a: [r`It splits a problem of size $n$ into $a$ problems of size $n/b$ and adds the cost $g(n)$ to split and combine: $T(n) = a\,T(n/b) + g(n)$.`, r`Merge sort: $T_n = 2T_{n/2} + n - 1$ with $T_1 = 0$.`] },
+  { id: 'chareq', ref: LIN, q: r`Define the characteristic equation of the linear homogeneous recurrence $f(n) = a_1 f(n-1) + a_2 f(n-2)$.`,
+    a: [r`Try $f(n) = \alpha^n$ and divide by $\alpha^{n-2}$: $\alpha^2 = a_1\alpha + a_2$, that is $\alpha^2 - a_1\alpha - a_2 = 0$.`, r`If its roots $\alpha_1 \ne \alpha_2$, every solution is $f(n) = c_1\alpha_1^n + c_2\alpha_2^n$; the initial values fix $c_1, c_2$.`] },
 ];
 
 const ASY_DEFS = [
@@ -56,6 +65,16 @@ export function makeDefinitions(rnd) {
 // Towers of Hanoi by the three phases taught in class (n-1 disks to the spare peg, the big disk, n-1 disks onto it).
 const hanoiMoves = (n, src, dst, tmp) => (n === 0 ? [] : [...hanoiMoves(n - 1, src, tmp, dst), [n, src, dst], ...hanoiMoves(n - 1, tmp, dst, src)]);
 const showMoves = ms => ms.map(([d, a, b]) => `${d}: ${a}→${b}`).join(', ');
+
+// Merge sort, most comparisons, as in class: T(1) = 0, T(n) = T(ceil(n/2)) + T(floor(n/2)) + n - 1.
+const msT = n => (n <= 1 ? 0 : msT(Math.ceil(n / 2)) + msT(Math.floor(n / 2)) + n - 1);
+const msNeeded = (n, acc = new Set()) => { if (n > 1 && !acc.has(n)) { acc.add(n); msNeeded(Math.ceil(n / 2), acc); msNeeded(Math.floor(n / 2), acc); } return acc; };
+// Signed sum of terms [coef, tex] as LaTeX: 1·x → x, −1·x → −x, a zero coefficient is dropped.
+const signed = terms => terms.filter(([c]) => c !== 0).map(([c, t], i) => {
+  const mag = Math.abs(c) === 1 && t ? t : `${Math.abs(c)}${t ? (/^\d/.test(t) ? r`\cdot ${t}` : t) : ''}`;
+  return `${c < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '')}${mag}`;
+}).join('') || '0';
+const powTex = (b, e) => (b === 1 ? '' : b < 0 ? `(${b})^{${e}}` : `${b}^{${e}}`);
 
 // network facts for N = 2^a inputs: [question, value(N, lg), answer text]
 const NETS = [
@@ -103,6 +122,26 @@ export function makeShortAnswers(rnd) {
     : { pts: 10, q: r`Towers of Hanoi with $3$ disks (disk $1$ is the smallest) on pegs A, B, C. Move all disks from peg ${hs} to peg ${hd} with the three phases. List the moves of each phase and the total.`,
         a: [`Phase 1 (disks 1–2, ${hs}→${ht}): ${showMoves(hanoiMoves(2, hs, ht, hd))}.`, `Phase 2 (disk 3, ${hs}→${hd}): ${showMoves([[3, hs, hd]])}.`, `Phase 3 (disks 1–2, ${ht}→${hd}): ${showMoves(hanoiMoves(2, ht, hd, hs))}.`, r`Total: $3 + 1 + 3 = 7$ moves.`],
         facts: { kind: 'hanoi', variant: 'moves', n: 3, src: hs, dst: hd, tmp: ht, moves: moves3, steps: moves3.length } };
+  const msN = pick([5, 6, 7, 9, 10, 11, 12, 16, 32, 64], rnd), msPow = Number.isInteger(Math.log2(msN)), msLg = Math.log2(msN);
+  const mergesort = msPow
+    ? { pts: 10, q: r`Merge sort makes at most $T_n = 2T_{n/2} + n - 1$ comparisons, $T_1 = 0$, for $n$ a power of $2$. Unrolling gives $T_n = n\log_2 n - n + 1$. Find $T_{${msN}}$ and check it with the recurrence.`,
+        a: [r`$T_{${msN}} = ${msN}\cdot${msLg} - ${msN} + 1 = ${msT(msN)}$.`, r`Check: $T_{${msN}} = 2T_{${msN / 2}} + ${msN - 1} = 2\cdot${msT(msN / 2)} + ${msN - 1} = ${msT(msN)}$.`],
+        facts: { kind: 'mergesort', n: msN, steps: msT(msN) } }
+    : { pts: 10, q: r`Merge sort on $n$ items, $n$ not a power of $2$, makes at most $T(n) = T(\lceil n/2\rceil) + T(\lfloor n/2\rfloor) + n - 1$ comparisons, $T(1) = 0$. Compute $T(${msN})$.`,
+        a: [...[...msNeeded(msN)].sort((x, y) => x - y).map(m => {
+          const [hi, lo] = [Math.ceil(m / 2), Math.floor(m / 2)];
+          return r`$T(${m}) = T(${hi}) + T(${lo}) + ${m - 1} = ${msT(hi)} + ${msT(lo)} + ${m - 1} = ${msT(m)}$`;
+        }), r`So $T(${msN}) = ${msT(msN)}$.`],
+        facts: { kind: 'mergesort', n: msN, steps: msT(msN) } };
+  const [lr1, lr2] = shuffled([-2, -1, 1, 2, 3, 4], rnd).slice(0, 2).sort((x, y) => x - y);
+  const [lc1, lc2] = [pick([-2, -1, 1, 2, 3], rnd), pick([-2, -1, 1, 2, 3], rnd)], la = lr1 + lr2, lb = -lr1 * lr2;
+  const lf0 = lc1 + lc2, lf1 = lc1 * lr1 + lc2 * lr2, lf4 = lc1 * lr1 ** 4 + lc2 * lr2 ** 4;
+  const fac = x => `(\\alpha ${x < 0 ? '+' : '-'} ${Math.abs(x)})`;
+  const linrec = { pts: 10, q: r`Solve $f(n) = ${signed([[la, 'f(n-1)'], [lb, 'f(n-2)']])}$ with $f(0) = ${lf0}$, $f(1) = ${lf1}$. Give the characteristic equation, its roots, the closed form, and $f(4)$.`,
+    a: [r`Try $f(n) = \alpha^n$: $${signed([[1, r`\alpha^2`], [-la, r`\alpha`], [-lb, '']])} = 0$, so $${fac(lr1)}${fac(lr2)} = 0$ and $\alpha = ${lr1}$ or $\alpha = ${lr2}$.`,
+      r`$f(n) = ${[['c_1', lr1], ['c_2', lr2]].map(([c, x]) => (x === 1 ? c : r`${c}\cdot ${powTex(x, 'n')}`)).join(' + ')}$. $n = 0$: $c_1 + c_2 = ${lf0}$. $n = 1$: $${signed([[lr1, 'c_1'], [lr2, 'c_2']])} = ${lf1}$. So $c_1 = ${lc1}$, $c_2 = ${lc2}$.`,
+      r`$f(n) = ${signed([[lc1, powTex(lr1, 'n')], [lc2, powTex(lr2, 'n')]])}$, and $f(4) = ${lf4}$.`],
+    facts: { kind: 'linrec', a: la, b: lb, f0: lf0, f1: lf1, roots: [lr1, lr2], c: [lc1, lc2], f4: lf4 } };
   const P = [
       { pts: 10, q: r`Let $N = ${N}$. ${net[0]}`, a: [r`$${net[2]} = ${netVal}$ for $N = ${N}$ ($\log N = ${lg}$).`], facts: { kind: 'net', N, lg, id: NETS.indexOf(net), value: netVal } },
       { pts: 10, q: r`In a Beneš network with $N = ${N}$ inputs, which input shares a first-level switch with input $${port}$? Can their packets use the same subnetwork?`,
@@ -120,9 +159,11 @@ export function makeShortAnswers(rnd) {
         a: [r`$f/g = \dfrac{${ta} + ${tb}/x}{${tc}} \to ${num(ta, tc)}$ as $x \to \infty$.`, tlim === 1 ? r`The limit is $1$, so $f \sim g$.` : r`The limit is not $1$, so $f \not\sim g$ (but $f = \Theta(g)$).`], facts: { kind: 'tilde', a: ta, b: tb, c: tc, limit: tlim, sim: tlim === 1 } },
       { pts: 10, q: r`Let $f(x) = ${oa}x^${od} + ${ob}x^${od - 1}$. Find constants $c$ and $x_0$ with $f(x) \le c\,x^${od}$ for all $x \ge x_0$. Is $f = \Theta(x^${od})$?`,
         a: [r`For $x \ge 1$: $${ob}x^${od - 1} \le ${ob}x^${od}$, so $f(x) \le ${oa + ob}\,x^${od}$. Take $c = ${oa + ob}$, $x_0 = 1$, so $f = O(x^${od})$.`, r`Also $f(x) \ge ${oa}x^${od}$, so $f = \Omega(x^${od})$. Hence $f = \Theta(x^${od})$.`, BIGO_NOTE], facts: { kind: 'bigO', d: od, a: oa, b: ob, c: oa + ob, x0: 1 } },
-      hanoi,
+      hanoi, mergesort, linrec,
   ];
-  const chosen = [pick([P[0], P[1]], rnd), pick([P[2], P[3]], rnd), pick([P[4], P[5], P[8]], rnd), P[6], P[7]], refOf = { net: NET, benes: NET, euler: EUL, walks: DIG, relation: REL, doubling: SUM, tilde: ASY, bigO: ASY, hanoi: REC };
+  // Week 13 (solving recurrences) has its own slot; ~ and O share one slot (the definitions question also asks one of them).
+  const chosen = [pick([P[0], P[1]], rnd), pick([P[2], P[3]], rnd), pick([P[4], P[5], P[8]], rnd), pick([P[6], P[7]], rnd), pick([P[9], P[10]], rnd)];
+  const refOf = { net: NET, benes: NET, euler: EUL, walks: DIG, relation: REL, doubling: SUM, tilde: ASY, bigO: ASY, hanoi: REC, mergesort: DCR, linrec: LIN };
   return {
     stem: r`Short answers. Give the value and one line of reason.`,
     parts: chosen,
@@ -203,6 +244,11 @@ const OTHER_PROOFS = [
     a: [r`For an increasing $f$ and each $i$: $f(i) \le \int_i^{i+1} f(x)\,dx \le f(i+1)$.`,
       r`Add these for $i = 1, \dots, n-1$: $\sum_{i=1}^{n-1} f(i) \le I \le \sum_{i=2}^{n} f(i)$.`,
       r`Add $f(n)$ to the left sum: $S \le I + f(n)$. Add $f(1)$ to the right sum: $I + f(1) \le S$.`] },
+  { id: 'hanoiclosed', ref: REC, q: r`Towers of Hanoi: $T_1 = 1$ and $T_n = 2T_{n-1} + 1$ for $n \ge 2$. Let $P(n)$: $T_n = 2^n - 1$. Prove by induction that $P(n)$ holds for all $n \ge 1$.`,
+    a: [r`Base $n = 1$: $T_1 = 1 = 2^1 - 1$.`,
+      r`Step: let $n \ge 2$ and assume $P(n-1)$, that is $T_{n-1} = 2^{n-1} - 1$.`,
+      r`Then $T_n = 2T_{n-1} + 1 = 2(2^{n-1} - 1) + 1 = 2^n - 2 + 1 = 2^n - 1$, which is $P(n)$.`,
+      r`By induction, $P(n)$ holds for all $n \ge 1$.`] },
   { id: 'bigtheta', ref: ASY, plain: true, q: r`Prove from the definitions that $6x^3 + 5x^2 = \Theta(x^3)$.`,
     a: [r`Upper bound: for $x \ge 1$, $5x^2 \le 5x^3$, so $6x^3 + 5x^2 \le 11x^3$. Take $c = 11$, $x_0 = 1$: $f = O(x^3)$.`,
       r`Lower bound: $6x^3 + 5x^2 \ge 6x^3$ for all $x \ge 0$, so $f = \Omega(x^3)$.`, r`Both hold, so $f = \Theta(x^3)$.`] },
