@@ -1,0 +1,121 @@
+/* Week 14: original exercises on preprocessing, conditional compilation, function macros, # and ##.
+   Source scope: class lesson notes, 2026-12-02. clang gives every stored output. */
+import { lines } from './c-templates-base.js';
+
+export const W14_TEMPLATES = [
+  {
+    id: 'pred-preprocessor-line', kind: 'multi', type: 'predict', topic: 'preprocessor', week: 14, level: 1,
+    params: [[40, 3], [70, 5], [120, 2], [200, 7]],
+    src: ([line, n]) => lines(
+      '#include <stdio.h>',
+      '#define STEP 2',
+      '#define NEXT(x) ((x) + STEP)',
+      `#line ${line} "exam.c"`,
+      'int location(void) { return __LINE__; }',
+      '#undef STEP',
+      `#define STEP ${n}`,
+      'int main(void) {',
+      '    printf("%s %d\\n", __FILE__, location());',
+      '    printf("%d\\n", NEXT(4));',
+      '    return 0;',
+      '}'),
+    parts: (p, r) => {
+      const out = r.out.trim().split('\n');
+      return [
+        { q: 'What does the first printf print? Explain when __FILE__ and __LINE__ are replaced.', a: [out[0], '#line sets the logical file and line. The preprocessor replaces both macros before compilation.'] },
+        { q: 'What does the second printf print after STEP is undefined and redefined?', a: [out[1], 'NEXT is expanded where it is used, with the current STEP definition.'] },
+      ];
+    },
+  },
+  {
+    id: 'pred-conditional', kind: 'multi', type: 'predict', topic: 'preprocessor', week: 14, level: 2,
+    params: [[1, 6], [2, 9], [3, 4], [0, 7]],
+    src: ([mode, input]) => lines(
+      '#include <stdio.h>',
+      `#define MODE ${mode}`,
+      '#define TRACE 0',
+      '#ifndef FACTOR',
+      '#define FACTOR 3',
+      '#endif',
+      'int transform(int x) {',
+      '#if MODE == 1',
+      '    return x + FACTOR;',
+      '#elif MODE == 2',
+      '    return x * FACTOR;',
+      '#else',
+      '    return x - FACTOR;',
+      '#endif',
+      '}',
+      'int main(void) {',
+      '#ifdef TRACE',
+      '    puts("defined");',
+      '#endif',
+      '#undef TRACE',
+      '#if defined(TRACE)',
+      '    puts("still defined");',
+      '#else',
+      '    puts("removed");',
+      '#endif',
+      `    printf("%d\\n", transform(${input}));`,
+      '    return 0;',
+      '}'),
+    parts: (p, r) => [
+      { q: 'Give the two text lines. Does defining TRACE as 0 make #ifdef false?', a: [r.out.trim().split('\n').slice(0, 2).join('\n'), '#ifdef tests whether the name is defined, not its value. #undef removes it.'] },
+      { q: 'Give the final numeric line and identify the branch kept by #if/#elif/#else.', a: [r.out.trim().split('\n').at(-1), `MODE is ${p[0]}; only its selected branch is compiled. FACTOR is supplied by the #ifndef block.`] },
+    ],
+  },
+  {
+    id: 'pred-macro-precedence', kind: 'multi', type: 'predict', topic: 'preprocessor', week: 14, level: 2,
+    params: [[2, 3], [4, 2], [5, 4], [3, 6]],
+    src: ([x, k]) => lines(
+      '#include <stdio.h>',
+      '#define RAW(v) v * v',
+      '#define SQUARE(v) ((v) * (v))',
+      'int square(int value) { return value * value; }',
+      'int main(void) {',
+      `    int x = ${x};`,
+      `    printf("%d %d %d\\n", RAW(x + ${k}), SQUARE(x + ${k}), square(x + ${k}));`,
+      '    return 0;',
+      '}'),
+    parts: ([x, k], r) => [{ q: 'Give all three results. Explain the textual expansion of RAW and why SQUARE matches the function here.',
+      a: [r.out.trim(), `RAW expands to x + ${k} * x + ${k}. SQUARE puts parentheses around each argument and the full product. The function evaluates its argument before the call.`] }],
+  },
+  {
+    id: 'fill-stringize', kind: 'multi', type: 'fill', topic: 'preprocessor', week: 14, level: 2,
+    params: [[3, 4], [7, 2], [5, 6], [9, 3]],
+    src: ([a, b], blank = '#expr') => lines(
+      '#include <stdio.h>',
+      `#define REPORT(expr) printf("%s=%d\\n", ${blank}, (expr))`,
+      'int difference(int left, int right) { return left - right; }',
+      'int main(void) {',
+      `    int a = ${a}, b = ${b};`,
+      '    REPORT(a + b);',
+      '    REPORT(difference(a, b));',
+      '    return 0;',
+      '}'),
+    show: function (p) { return this.src(p, '( A )'); },
+    parts: (p, r) => [
+      { q: 'Fill ( A ) so REPORT prints the expression text followed by its value.', a: ['#expr', 'The # operator turns the argument tokens into a string literal.'] },
+      { q: 'Give both complete output lines.', a: [r.out.trim()] },
+    ],
+  },
+  {
+    id: 'write-token-paste', kind: 'multi', type: 'write', topic: 'preprocessor', week: 14, level: 1,
+    params: [[2, 7], [3, 8], [4, 9], [1, 6]],
+    src: ([a, b], macro = '#define ITEM(prefix, suffix) int prefix##suffix = suffix') => lines(
+      '#include <stdio.h>',
+      macro,
+      'int main(void) {',
+      `    ITEM(box, ${a});`,
+      `    ITEM(box, ${b});`,
+      `    printf("%d %d\\n", box${a}, box${b});`,
+      '    return 0;',
+      '}'),
+    show: function (p) { return this.src(p, '( A ) /* define ITEM here */'); },
+    parts: (p, r) => [
+      { q: 'Write ITEM(prefix, suffix). Each call must declare an int whose name joins the two tokens and whose value is suffix.',
+        a: ['#define ITEM(prefix, suffix) int prefix##suffix = suffix', '## joins tokens before compilation. It does not use the run-time value of a variable.'] },
+      { q: 'Give the output of the complete program.', a: [r.out.trim()] },
+    ],
+  },
+];

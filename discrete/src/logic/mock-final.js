@@ -1,8 +1,8 @@
 /* ---------------------------------------------------------------
    PRACTICE FINAL EXAM (Discrete Math), pure. Scope = class after the midterm (D75): communication networks (Beneš),
    Euler tours, directed graphs and walk counting, relations, sums (annuities, geometric series), bounds on sums by
-   integrals, asymptotic notation (~, O, Θ), recursion (Towers of Hanoi), counting rules, and solving recurrences
-   (week 13: Hanoi closed form, merge sort, linear homogeneous recurrences).
+   integrals, asymptotic notation (~, O, Θ), recursion (Towers of Hanoi), solving recurrences
+   (weeks 13–14: homogeneous and nonhomogeneous forms, including repeated roots).
    Form follows the midterm: definitions, short answers, short proofs. English text, LaTeX $…$; facts = raw data for tests.
    Section numbers follow MCS (MIT 6.042J, 2017); "11" and "10" are chapter-level where the section is not checked.
    --------------------------------------------------------------- */
@@ -19,7 +19,6 @@ const NET = ['11', 'Communication networks'], DIG = ['10', 'Directed graphs and 
 const EUL = ['12', 'Simple graphs (Euler tours)'], REL = ['10', 'Directed graphs: relations'];
 const REC = ['10.1', 'Towers of Hanoi (course reading)'];
 const DCR = ['10.2', 'Merge sort (divide-and-conquer recurrences)'], LIN = ['10.3', 'Linear recurrences'];
-const COUNT = ['15.1', 'Cardinality rules'];
 const BIGO_NOTE = r`Note (from class, as remembered): a proof of a Big O claim by induction scores 0. Use the definition with constants c and x0.`;
 const APP = ['9.3', 'Approximating sums'], ASY = ['9.7', 'Asymptotic notation'], HAR = ['9.4', 'Hanging out over the edge (harmonic numbers)'], PRD = ['9.6', 'Products (n!)'];
 
@@ -46,6 +45,12 @@ const DEFS = [
     a: [r`It splits a problem of size $n$ into $a$ problems of size $n/b$ and adds the cost $g(n)$ to split and combine: $T(n) = a\,T(n/b) + g(n)$.`, r`Merge sort: $T_n = 2T_{n/2} + n - 1$ with $T_1 = 0$.`] },
   { id: 'chareq', ref: LIN, q: r`Define the characteristic equation of the linear homogeneous recurrence $f(n) = a_1 f(n-1) + a_2 f(n-2)$.`,
     a: [r`Try $f(n) = \alpha^n$ and divide by $\alpha^{n-2}$: $\alpha^2 = a_1\alpha + a_2$, that is $\alpha^2 - a_1\alpha - a_2 = 0$.`, r`If its roots $\alpha_1 \ne \alpha_2$, every solution is $f(n) = c_1\alpha_1^n + c_2\alpha_2^n$; the initial values fix $c_1, c_2$.`] },
+  { id: 'repeated', ref: LIN, q: r`State the homogeneous solution terms for a characteristic root $b$ with multiplicity $m$.`,
+    a: [r`Use $b^n,nb^n,\ldots,n^{m-1}b^n$, each with its own constant.`] },
+  { id: 'nonhom', ref: LIN, q: r`State the five steps for solving a linear nonhomogeneous recurrence.`,
+    a: [r`Set the forcing term to zero and solve the characteristic equation. Write the homogeneous family. Find one particular solution of the full recurrence. Add the two solutions. Finally use the initial values to find the constants.`] },
+  { id: 'guess', ref: LIN, q: r`How do you choose a particular-solution guess for a polynomial or exponential forcing term? What if the guess is a homogeneous solution?`,
+    a: [r`Try a full polynomial of the same degree, or a constant times the exponential. For a sum, add the guesses. If a term collides with a characteristic root of multiplicity $m$, multiply that guess by $n^m$. Substitute to check the coefficients before imposing initial values.`] },
 ];
 
 const ASY_DEFS = [
@@ -54,23 +59,10 @@ const ASY_DEFS = [
   { id: 'theta', ref: ASY, q: r`Define $f(x) = \Theta(g(x))$.`, a: [r`$f = O(g)$ and $f = \Omega(g)$, where $f = \Omega(g)$ means $f$ is at least a positive multiple of $g$ for all large $x$ ($g = O(f)$).`] },
 ];
 
-const COUNT_RULES = [
-  { id: 'sum-rule', ref: COUNT, q: r`State the sum rule for disjoint finite sets.`,
-    a: [r`If finite sets $A_1,\ldots,A_k$ are pairwise disjoint, then $|A_1\cup\cdots\cup A_k|=|A_1|+\cdots+|A_k|$.`] },
-  { id: 'product-rule', ref: COUNT, q: r`State the product rule for a sequence of choices.`,
-    a: [r`If a procedure has $k$ successive choices with $n_i$ options at step $i$, independent of the earlier choices, then it has $\prod_{i=1}^{k}n_i$ outcomes.`] },
-  { id: 'division-rule', ref: COUNT, q: r`State the division rule.`,
-    a: [r`If every object in a finite set of representations corresponds to exactly $d$ objects of interest, then the number of objects of interest is the number of representations divided by $d$.`] },
-  { id: 'pigeonhole', ref: COUNT, q: r`State the pigeonhole principle.`,
-    a: [r`If more than $n$ objects are placed into $n$ boxes, at least one box contains at least two objects.`] },
-  { id: 'pascal', ref: ['15.3', 'Binomial coefficients'], q: r`State Pascal's identity and give its counting interpretation.`,
-    a: [r`$\binom{n}{k}=\binom{n-1}{k}+\binom{n-1}{k-1}$. Count $k$-subsets by whether they omit or contain one fixed element.`] },
-];
-
 export function makeDefinitions(rnd) {
-  const defs = [...shuffled(DEFS, rnd).slice(0, 2), pick(COUNT_RULES, rnd), pick(ASY_DEFS, rnd)], seen = new Set();
+  const defs = [...shuffled(DEFS, rnd).slice(0, 3), pick(ASY_DEFS, rnd)], seen = new Set();
   return {
-    stem: 'Definitions and named rules. State each item precisely. Examples alone earn nothing.',
+    stem: 'Definitions. State each item precisely. Examples alone earn nothing.',
     parts: defs.map(d => ({ pts: 10, q: d.q, a: d.a, rubric: [[6, 'precise statement'], [4, 'all conditions and quantifiers']], facts: { id: d.id } })),
     refs: defs.map(d => d.ref).filter(x => !seen.has(x.join()) && seen.add(x.join())),
   };
@@ -177,8 +169,8 @@ export function makeShortAnswers(rnd) {
   ];
   P.forEach(p => { p.rubric = [[6, 'correct result or classification'], [4, 'one valid line of reasoning']]; });
   // Week 13 (solving recurrences) has its own slot; ~ and O share one slot (the definitions question also asks one of them).
-  const chosen = [pick([P[0], P[1]], rnd), pick([P[2], P[3]], rnd), pick([P[4], P[5], P[8]], rnd), pick([P[6], P[7]], rnd), pick([P[9], P[10]], rnd)];
-  const refOf = { net: NET, benes: NET, euler: EUL, walks: DIG, relation: REL, doubling: SUM, tilde: ASY, bigO: ASY, hanoi: REC, mergesort: DCR, linrec: LIN };
+  const chosen = [pick([P[0], P[1]], rnd), pick([P[2], P[3]], rnd), pick([P[4], P[5], P[8]], rnd), pick([P[6], P[7]], rnd), pick([P[9], P[10], makeRepeatedRoot(rnd).parts[0]], rnd)];
+  const refOf = { net: NET, benes: NET, euler: EUL, walks: DIG, relation: REL, doubling: SUM, tilde: ASY, bigO: ASY, hanoi: REC, mergesort: DCR, linrec: LIN, 'repeated-root': LIN };
   return {
     stem: r`Short answers. Give the value and one line of reason.`,
     parts: chosen,
@@ -242,33 +234,6 @@ export function makeSumBounds(rnd) {
   };
 }
 
-const factorial = n => Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1);
-const choose = (n, k) => (k < 0 || k > n ? 0 : factorial(n) / (factorial(k) * factorial(n - k)));
-
-export function makeCounting(rnd) {
-  const alphabet = int(3, 6, rnd), length = int(3, 5, rnd);
-  const withSpecial = alphabet ** length - (alphabet - 1) ** length;
-  const repeated = [int(2, 4, rnd), int(2, 3, rnd), int(1, 2, rnd)], total = repeated.reduce((a, b) => a + b, 0);
-  const arrangements = factorial(total) / repeated.reduce((p, n) => p * factorial(n), 1);
-  const n = int(8, 12, rnd), k = int(3, 5, rnd), special = int(2, Math.min(4, n - k + 1), rnd);
-  const committees = choose(n, k) - choose(n - special, k);
-  return {
-    stem: 'Counting rules. Name the rule used in each part.',
-    parts: [
-      { pts: 15, q: r`A code has length $${length}$ over an alphabet of $${alphabet}$ symbols. One symbol is marked. How many codes contain the marked symbol at least once?`,
-        a: [r`Use the product rule and complement rule: $${alphabet}^{${length}}-(${alphabet}-1)^{${length}}=${withSpecial}$.`],
-        rubric: [[5, 'count all codes'], [5, 'subtract codes without the marked symbol'], [5, 'correct value']], facts: { kind: 'count-product', alphabet, length, value: withSpecial } },
-      { pts: 15, q: r`How many distinct strings can be formed from a multiset with $${repeated[0]}$ copies of A, $${repeated[1]}$ copies of B and $${repeated[2]}$ copies of C?`,
-        a: [r`The division rule removes permutations of equal letters: $\dfrac{${total}!}{${repeated[0]}!\,${repeated[1]}!\,${repeated[2]}!}=${arrangements}$.`],
-        rubric: [[5, r`start with $${total}!$ arrangements`], [5, 'divide by permutations of equal copies'], [5, 'correct value']], facts: { kind: 'count-division', repeated, value: arrangements } },
-      { pts: 20, q: r`A committee of $${k}$ is chosen from $${n}$ people. A fixed group of $${special}$ people contains the mentors. How many committees contain at least one mentor?`,
-        a: [r`Use combinations and the complement rule: $\binom{${n}}{${k}}-\binom{${n - special}}{${k}}=${committees}$.`],
-        rubric: [[6, 'count all committees'], [6, 'count committees with no mentor'], [4, 'subtract the complement'], [4, 'correct value']], facts: { kind: 'count-combination', n, k, special, value: committees } },
-    ],
-    refs: [COUNT, ['15.3', 'Binomial coefficients']],
-  };
-}
-
 // The teacher said Beneš is important, so the Beneš proof (by induction) is favored, not certain. No Big O proof uses induction.
 const BENES_PROOF =
   { id: 'benes', ref: NET, q: r`Let $P(a)$: the Beneš network with $N = 2^a$ inputs routes every permutation with congestion $1$. Prove by induction that $P(a)$ holds for all $a \ge 1$.`,
@@ -300,10 +265,7 @@ const OTHER_PROOFS = [
   { id: 'odd-sum', ref: ['3.1', 'Induction'], q: r`Prove by induction that $\sum_{i=1}^{n}(2i-1)=n^2$ for every $n\ge1$.`,
     a: [r`Base $n=1$: the sum is $1=1^2$.`, r`Assume $\sum_{i=1}^{n}(2i-1)=n^2$.`,
       r`Then $\sum_{i=1}^{n+1}(2i-1)=n^2+2(n+1)-1=n^2+2n+1=(n+1)^2$. Thus the claim holds for $n+1$.`] },
-  { id: 'pascal-sum', ref: ['15.3', 'Binomial coefficients'], q: r`Prove by induction that $\sum_{k=0}^{n}\binom{k}{2}=\binom{n+1}{3}$ for every $n\ge2$.`,
-    a: [r`Base $n=2$: $\binom{0}{2}+\binom{1}{2}+\binom{2}{2}=1=\binom{3}{3}$.`,
-      r`Assume the identity for $n$. Add $\binom{n+1}{2}$ to both sides.`,
-      r`Pascal's identity gives $\binom{n+1}{3}+\binom{n+1}{2}=\binom{n+2}{3}$, which is the formula for $n+1$.`] },
+
 ];
 
 export const BENES_WEIGHT = 0.4;
@@ -311,7 +273,56 @@ export const BENES_WEIGHT = 0.4;
 export function makeProof(rnd, weight = BENES_WEIGHT) {
   const pr = rnd() < weight ? BENES_PROOF : pick(OTHER_PROOFS, rnd);
   const rubric = pr.plain
-    ? [[15, 'set up the definitions or comparison'], [30, 'complete the main inequalities or counting argument'], [15, 'state the proved conclusion']]
+    ? [[15, 'set up the definitions or comparison'], [30, 'complete the main inequalities or argument'], [15, 'state the proved conclusion']]
     : [[10, 'correct base case'], [15, 'clear induction hypothesis'], [25, 'valid induction step'], [10, 'conclusion with the right range']];
   return { stem: 'Proof.', parts: [{ pts: 60, q: pr.q, a: pr.a, rubric, facts: { id: pr.id, induction: !pr.plain } }], refs: [pr.ref] };
+}
+
+// Week 14, course reading 10.3: repeated roots and the five-step nonhomogeneous method.
+export function makeRepeatedRoot(rnd) {
+  const root = int(1, 4, rnd), c = int(-2, 3, rnd), d = pick([-2, -1, 1, 2], rnd);
+  const f0 = c, f1 = (c + d) * root, f4 = (c + 4 * d) * root ** 4;
+  return {
+    stem: 'A homogeneous recurrence with a repeated root.',
+    parts: [{ pts: 10,
+      q: r`Solve $f(n) = ${2 * root}\cdot f(n-1) - ${root ** 2}\cdot f(n-2)$ for $n\ge2$, $f(0) = ${f0}$, $f(1) = ${f1}$. Give the repeated root, closed form, and $f(4)$.`,
+      a: [r`$\alpha^2 - ${2 * root}\alpha + ${root ** 2} = (\alpha-${root})^2 = 0$: root $${root}$ has multiplicity $2$.`,
+        r`Use $(C+Dn)${root}^{n}$. The initial values give $C=${c}$ and $${root}(C+D)=${f1}$, so $D=${d}$.`,
+        r`$f(n) = (${c} + ${d}\cdot n)\cdot ${root}^{n}$`, r`$f(4) = ${f4}$`],
+      rubric: [[3, 'double root and two independent terms'], [4, 'constants from both initial values'], [3, 'closed form and value']],
+      facts: { kind: 'repeated-root' } }], refs: [LIN],
+  };
+}
+
+export function makeNonhomogeneous(rnd) {
+  const variant = pick(['exponential', 'collision', 'polynomial'], rnd);
+  const a = int(2, 4, rnd), b = a + int(1, 2, rnd), k = int(1, 3, rnd), f0 = int(0, 4, rnd);
+  const collision = variant === 'collision', poly = variant === 'polynomial';
+  const forcing = poly ? r`${(a - 1) ** 2 * k}\cdot n` : r`${collision ? k : k * (b - a)}\cdot ${collision ? a : b}^{n}`;
+  const p = poly ? r`(${-k * (a - 1)}\cdot n - ${a * k})` : collision ? r`${k}\cdot n\cdot ${a}^{n}` : r`${k * b}\cdot ${b}^{n}`;
+  const p0 = poly ? -a * k : collision ? 0 : k * b, C = f0 - p0;
+  const particular = n => poly ? -k * (a - 1) * n - a * k : collision ? k * n * a ** n : k * b ** (n + 1);
+  const guess = poly ? r`Try $p(n)=An+B$ (include the constant term).` : collision
+    ? r`Trying $A\cdot ${a}^{n}$ gives zero residual, but $g(n)\ne0$. It is a homogeneous solution. Multiply by $n$: try $A n\cdot ${a}^{n}$.`
+    : r`Try $p(n)=A\cdot ${b}^{n}$; $${b}$ is not the homogeneous root.`;
+  const coefficients = poly
+    ? r`Matching coefficients gives $(1-${a})A=${(a - 1) ** 2 * k}$ and $(1-${a})B+${a}A=0$, so $A=${-k * (a - 1)}$, $B=${-a * k}$.`
+    : collision ? r`Substitution gives $A\cdot ${a}^{n}=${k}\cdot ${a}^{n}$, so $A=${k}$.`
+      : r`Substitution gives $(${b}-${a})A=${k * (b - a) * b}$, so $A=${k * b}$.`;
+  return {
+    stem: r`Solve $f(n) = ${a}\cdot f(n-1) + ${forcing}$, for $n\ge1$, with $f(0) = ${f0}$. Use the five steps.`,
+    parts: [
+      { pts: 10, q: 'Step 1. Set the forcing term to zero and solve the characteristic equation.',
+        a: [r`$\alpha - ${a} = 0$, so $\alpha=${a}$.`], rubric: [[10, 'homogeneous equation and root']], facts: { kind: 'nonhomogeneous', variant } },
+      { pts: 10, q: 'Step 2. Write the homogeneous solution. Do not impose the initial value yet.',
+        a: [r`$h(n)=C\cdot ${a}^{n}$, with $C$ still free.`], rubric: [[10, 'homogeneous family with a free constant']], facts: {} },
+      { pts: 10, q: 'Step 3. Choose a particular-solution guess and find its coefficients. Explain any collision.',
+        a: [r`$p(n) = ${p}$`, guess, coefficients], rubric: [[4, 'suitable guess and collision check'], [6, 'substitution and coefficients']], facts: {} },
+      { pts: 10, q: 'Step 4. Combine the homogeneous and particular solutions.',
+        a: [r`$f(n) = C\cdot ${a}^{n} + p(n)$, where $p(n)$ is the particular solution above.`], rubric: [[10, 'sum of the two solutions']], facts: {} },
+      { pts: 10, q: 'Step 5. Use the initial value to find the constant. State the closed form and compute f(4).',
+        a: [r`$f(0)=C+(${p0})=${f0}$, so $C = ${C}$.`, r`$f(n) = ${C}\cdot ${a}^{n} + ${p}$`, r`$f(4) = ${C * a ** 4 + particular(4)}$`],
+        rubric: [[4, 'constant from the full solution'], [3, 'closed form'], [3, 'correct value']], facts: {} },
+    ], refs: [LIN],
+  };
 }

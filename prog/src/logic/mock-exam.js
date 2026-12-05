@@ -84,7 +84,7 @@ const STEM = {
   find: 'This program has exactly one compile error.',
 };
 
-const TOPIC = { struct: 'Structures', union: 'Unions', typedef: 'typedef', operators: 'Operators', pointer: 'Pointers', array: 'Arrays', string: 'Strings', function: 'Functions and pointers', file: 'Files', memory: 'Dynamic memory', list: 'Linked lists and stacks' };
+const TOPIC = { preprocessor: 'Preprocessor and macros', struct: 'Structures', union: 'Unions', typedef: 'typedef', operators: 'Operators', pointer: 'Pointers', array: 'Arrays', string: 'Strings', function: 'Functions and pointers', file: 'Files', memory: 'Dynamic memory', list: 'Linked lists and stacks' };
 
 function build(template, v) {
   const b = byId[v.id];

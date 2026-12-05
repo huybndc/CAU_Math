@@ -1,39 +1,49 @@
-# Đề cương ôn cuối kỳ: Discrete Math
+# Discrete Math final review
 
-Sách: Lehman, Leighton, Meyer, *Mathematics for Computer Science* (MIT 6.042J, bản 2017). Phạm vi lấy theo bài học trong vault W09–W12. Giữa kỳ đã thi đến cây khung, nên đề cuối kỳ ở đây chỉ lấy phần sau giữa kỳ. Ngày thi cuối kỳ chưa có thông báo chính thức; lịch dưới đây dùng mốc tạm là tuần 16 (2026-12-14 đến 2026-12-18).
+Reference: Lehman, Leighton, Meyer, *Mathematics for Computer Science* (2017 course reading). The final covers the material after the midterm, through week 14. The scope follows the lesson notes and the learner's final-review scope note, checked for D78 on 2026-12-05. The lecturer dropped counting. Counting rules, pigeonhole, and Pascal questions are excluded. This replaces that part of D76.
 
-Dạng đề: theo lời giáo trong giờ. Câu khái niệm trả lời ngắn và chứng minh ngắn. Giáo nhắc "quy tắc một phần ba" nhưng bản ghi chưa rõ nội dung; nên hỏi lại giáo.
+## Topics and question forms
 
-## Chủ đề theo thứ tự
+| Topic | Class scope | Exam work |
+|---|---|---|
+| Communication networks | W09 | Switch count, diameter, congestion; tree, array, butterfly |
+| Beneš network | W09–W10 | Paired ports; induction and two-color routing proof |
+| Euler and Hamilton cycles | W10 | Definitions; degree test for an Euler walk or tour |
+| Directed graphs | W10 | Adjacency matrix; walk counts; strong connectivity; DAG |
+| Relations | W10 | Reflexive, symmetric, transitive; equivalence and partial order |
+| Sums and finance | W11 | Present value, finite and infinite annuity, perturbation, doubling |
+| Integral bounds | W11–W12 | Increasing and decreasing functions; harmonic sums; factorial bounds |
+| Asymptotic notation | W11–W12 | Definitions of ~, O, Ω, Θ; limits; constants for bounds |
+| Recursion | W12 | Hanoi base case, phases, moves, and recurrence |
+| Solving recurrences | W13 | Hanoi closed form; merge sort with floors and ceilings; characteristic equation |
+| Repeated roots | W13–W14 | A root b of multiplicity m gives bⁿ, nbⁿ, …, nᵐ⁻¹bⁿ; use initial values |
+| Nonhomogeneous recurrences | W14 | Five steps; polynomial and exponential guesses; a guess that collides with the homogeneous family |
 
-| # | Chủ đề | Buổi | Dạng câu hay gặp |
-|---|---|---|---|
-| 1 | Mạng truyền thông: cây, mảng 2D, butterfly | W09 | Số switch, diameter, congestion theo $N$ |
-| 2 | Mạng Beneš (**quan trọng**: giáo nhấn mạnh; ưu tiên: khoảng 40% mã đề có chứng minh Beneš; mã còn lại có một trong bốn chứng minh khác) | W09–W10 | Hai cổng chung switch tầng đầu ($i$ và $i+N/2$); chứng minh congestion 1 bằng quy nạp và tô 2 màu |
-| 3 | Euler tour, Euler walk, Hamiltonian cycle | W10 | Xét bậc chẵn/lẻ để kết luận |
-| 4 | Đồ thị có hướng, ma trận kề, đếm walk | W10 | Ô $(i,j)$ của $A^k$; chứng minh định lý đếm walk bằng quy nạp |
-| 5 | Liên thông mạnh, DAG | W10 | Định nghĩa; kiểm trên ví dụ nhỏ |
-| 6 | Quan hệ: phản xạ, đối xứng, bắc cầu; tương đương; thứ tự bộ phận | W10 | Kiểm tính chất của một quan hệ cho bằng danh sách cặp |
-| 7 | Giá trị hiện tại, annuity, tổng cấp số nhân, lãi kép | W11 | Phương pháp perturbation; annuity $n$ năm và vô hạn; thời gian gấp đôi |
-| 8 | Đệ quy: tháp Hà Nội, trường hợp cơ sở, ba giai đoạn, hệ thức truy hồi | W12 (2026-11-20) | Định nghĩa; liệt kê các bước với 3 đĩa; số bước với 4 đĩa từ ba giai đoạn |
-| 9 | Kẹp tổng bằng tích phân (hàm tăng, hàm giảm); số điều hòa; cận của $n!$ | W11–W12 | Cận trên và cận dưới của $S$; $H_n=\Theta(\ln n)$; $n^n/e^{n-1}\le n!\le n^{n+1}/e^{n-1}$ |
-| 10 | Ký hiệu tiệm cận $\sim$, $O$, $\Omega$, $\Theta$ | W11–W12 | Định nghĩa; tính giới hạn $f/g$; tìm $c$ và $x_0$. Lưu ý (theo trí nhớ, không có bản ghi): giáo nói chứng minh một mệnh đề Big O bằng quy nạp thì 0 điểm; phải dùng định nghĩa với $c$ và $x_0$ |
-| 11 | Quy tắc đếm | W13 | Quy tắc tổng, tích, chia, phần bù; chỉnh hợp có lặp; tổ hợp |
-| 12 | Nguyên lý pigeonhole và đồng nhất thức Pascal | W13 | Phát biểu chính xác; giải thích bằng cách đếm; dùng trong chứng minh |
-| 13 | Giải truy hồi: dạng đóng $T_n=2^n-1$ (đoán rồi quy nạp, khai triển); merge sort $T_n=2T_{n/2}+n-1$, có sàn và trần; hệ thức chia để trị; hệ thức tuyến tính thuần nhất, phương trình đặc trưng, Fibonacci | W13 (2026-11-24, 11-27) | Định nghĩa dạng đóng, hệ thức chia để trị, phương trình đặc trưng; tính $T(n)$ của merge sort; giải $f(n)=af(n-1)+bf(n-2)$ với hai nghiệm nguyên khác nhau; chứng minh $T_n=2^n-1$ bằng quy nạp |
+The class note about a Big O proof receiving zero marks if it uses induction is based on the learner's memory. There is no recording for that claim. The generated proofs use the definition and constants instead.
 
-Đã thêm ngày 2026-11-24: các quy tắc đếm, nguyên lý pigeonhole và đồng nhất thức Pascal.
+## Week 14 method
 
-## Lịch ôn (tuần 12 bắt đầu 2026-11-16)
+1. Set the forcing term to zero. Solve the characteristic equation.
+2. Write the homogeneous family. Keep its constants free.
+3. Find one particular solution of the full recurrence. For polynomial forcing, try a full polynomial of that degree. For exponential forcing, try a constant times that exponential. For a sum, add the guesses.
+4. Add the homogeneous and particular solutions.
+5. Apply the initial values to the full solution. Check the result in the recurrence.
 
-| Tuần | Từ ngày | Ôn | Làm |
-|---|---|---|---|
-| 12 | 11-16 | Chủ đề 1–2: mạng, Beneš | 1 đề Exlab, làm câu 2 (a, b) và tự chứng minh Beneš |
-| 13 | 11-23 | Chủ đề 3–6: Euler, đồ thị có hướng, quan hệ | 1 đề Exlab, làm câu 1 và câu 2 |
-| 14 | 11-30 | Chủ đề 7–13: annuity, đệ quy, đếm, giải truy hồi, kẹp tổng bằng tích phân, ký hiệu tiệm cận | 1 đề Exlab, làm câu 2 (phần tiệm cận), câu 3 và câu 4 |
-| 15 | 12-07 | Điểm yếu của tuần 12–14 | 2 đề Exlab trọn vẹn, bấm giờ 60 phút |
-| 16 | 12-14 | Thi (ngày chưa rõ) | Xem lại định nghĩa và các chứng minh đã sai |
+If a guess is already a homogeneous solution, its residual is zero. Multiply the guess by n for a simple root, or by nᵐ for a root of multiplicity m. Substitute again to find the coefficients. Do not impose initial values on the homogeneous part alone.
 
-## Đề Exlab
+## Exlab exam
 
-Mỗi mã đề cho 4 câu, 200 điểm, 60 phút: định nghĩa và quy tắc có tên (40); 5 câu trả lời ngắn (50): mạng hoặc Beneš, Euler hoặc walk, quan hệ / thời gian gấp đôi / tháp Hà Nội, $\sim$ hoặc $O$, và merge sort hoặc hệ thức tuyến tính (W13); annuity, kẹp tổng bằng tích phân, hoặc quy tắc đếm (50); một chứng minh (60). Chứng minh Beneš bằng quy nạp vẫn có trọng số 40%. Các mã còn lại lấy từ ngân hàng chứng minh về walk, tổng, cận tích phân, Big Theta, tổng số lẻ, đồng nhất thức tổ hợp, hoặc $T_n=2^n-1$ của tháp Hà Nội. Định nghĩa có thể hỏi dạng đóng, hệ thức chia để trị, phương trình đặc trưng. Không có chứng minh Big O bằng quy nạp. Mỗi ý có thang điểm theo bước. Số câu, điểm và thời gian không đổi. Đây là đề tự soạn, không phải đề thật của giáo.
+Each exam has 4 questions, 200 points, and 60 minutes. The slots are:
+
+| Slot | Points | Forms |
+|---|---|---|
+| Definitions | 40 | Three different topic definitions and one asymptotic definition |
+| Short answers | 50 | Network/Beneš; Euler/walks; relations/doubling/Hanoi; ~/O; merge sort/distinct roots/repeated root |
+| Applied work | 50 | Annuity, integral bounds, or a nonhomogeneous recurrence with five 10-point steps |
+| Proof | 60 | Beneš with weight 0.4; otherwise walks, geometric sum, integral bounds, Hanoi closed form, Θ, or odd-number sum |
+
+Every part has a marking rubric. These are original practice exams, not the lecturer's exam. The date and exact scope of the real final require the official notice.
+
+## Review order
+
+Review definitions first. Then work through network and graph questions, sums and bounds, and recurrence solutions. For week 14, practice a repeated root, an exponential forcing term, a polynomial forcing term, and a collision. Finish with a full 60-minute exam and review each failed step.

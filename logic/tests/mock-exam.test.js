@@ -36,7 +36,7 @@ describe('đề Logic', () => {
       expect(e.questions[0].parts[0].facts.kind).toMatch(/^ff-/);
       expect(e.questions[1].parts[0].facts.kind).toMatch(/^(reduce-|memory-)/);
       expect(e.questions[2].parts[0].facts.kind).toMatch(/^(seq-|register-)/);
-      expect(e.questions[3].parts[0].facts.kind).toMatch(/^(design|counter)-/);
+      expect(e.questions[3].parts[0].facts.kind).toMatch(/^(design|counter|serial-adder)-/);
       expect([e.total, e.minutes]).toEqual([200, 60]);
     }
   });

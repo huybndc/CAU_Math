@@ -4,8 +4,8 @@
    easy to hard, all-or-nothing per part. 4 questions, 200 points: flip-flop 40, state reduction 40, analysis 60, design or counter 60.
    Question makers are in mock-seq.js. The Ch3–4 questions (K-map design, BCD adder, comparator) are in git history.
    --------------------------------------------------------------- */
-import { makeFlipFlop, makeSeqAnalysis, makeStateReduction, makeSeqDesign, makeCounterDesign } from './mock-seq.js';
-import { makeRegister, makeMemory } from './mock-storage.js';
+import { makeFlipFlop, makeSeqAnalysis, makeStateReduction, makeSeqDesign, makeCounterDesign, makeSerialAdder } from './mock-seq.js';
+import { makeRegister, makeMemory, makeSerialTransfer } from './mock-storage.js';
 
 // Each slot draws one question type.
 const pick = makers => rnd => makers[Math.floor(rnd() * makers.length)](rnd);
@@ -34,7 +34,7 @@ export const LOGIC_MOCK = {
   makers: [
     scaleTo(40, makeFlipFlop),
     pick([scaleTo(40, makeStateReduction), scaleTo(40, makeMemory)]),
-    pick([makeSeqAnalysis, scaleTo(60, makeRegister)]),
-    pick([makeSeqDesign, makeCounterDesign]),
+    pick([makeSeqAnalysis, scaleTo(60, makeRegister), scaleTo(60, makeSerialTransfer)]),
+    pick([makeSeqDesign, makeCounterDesign, makeSerialAdder]),
   ].map(allOrNothing),
 };

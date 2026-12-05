@@ -272,14 +272,15 @@ export function makeDetGeometry(rnd) {
     u = [int(-2, 3, rnd), int(-2, 3, rnd), int(-2, 3, rnd)]; v = [int(-2, 3, rnd), int(-2, 3, rnd), int(-2, 3, rnd)]; cr = cross(u, v);
     w = coplanar ? u.map((x, i) => pick([1, -1, 2], rnd) * x + pick([1, -1], rnd) * v[i]) : [int(-2, 3, rnd), int(-2, 3, rnd), int(-2, 3, rnd)];
   } while (dot(cr, cr) === 0 || (dot(cr, w) === 0) !== coplanar);
+  const edges = [P[1], P[2]].map(p => [p[0] - P[0][0], p[1] - P[0][1]]);
   const area = determinant(P) / 2, trip = dot(cr, w), M = [u, v, w];
   const terms = [[0, 1, 2, 1], [1, 2, 0, 1], [2, 0, 1, 1], [0, 2, 1, -1], [1, 0, 2, -1], [2, 1, 0, -1]].map(([x, y, z, sg]) => ({ sg, p: M[0][x] * M[1][y] * M[2][z], t: `(${M[0][x]})(${M[1][y]})(${M[2][z]})` }));
   const big = terms.reduce((s, t) => s + t.sg * t.p, 0);
   return {
     stem: r`Let $u = ${vec(u)}$, $v = ${vec(v)}$ and $w = ${vec(w)}$. A triangle has corners $(${P.map(p => `${p[0]}, ${p[1]}`).join('),\\ (')})$.`,
     parts: [
-      { pts: 12, q: r`Find the area of the triangle with a determinant.`,
-        a: [r`Area $= \tfrac{1}{2} \left| \det ${mat(P)} \right| = \tfrac{1}{2} |${determinant(P)}| = ${num(Math.abs(area))}$.`], facts: { kind: 'detGeo', P, area: Math.abs(area) } },
+      { pts: 12, q: r`Find the area of the triangle with a determinant. Then use a $2\times2$ determinant to find the area of the parallelogram formed by its two edges from the first corner.`,
+        a: [r`Area $= \tfrac{1}{2} \left| \det ${mat(P)} \right| = \tfrac{1}{2} |${determinant(P)}| = ${num(Math.abs(area))}$.`, r`Parallelogram area $= \left|\det ${mat(edges)}\right| = ${2 * Math.abs(area)}$.`], facts: { kind: 'detGeo', P, area: Math.abs(area) } },
       { pts: 13, q: r`Find $u \times v$. Check that it is perpendicular to $u$ and $v$, and find the area of the parallelogram with sides $u$ and $v$.`,
         a: [r`$u \times v = \det \begin{bmatrix} i & j & k \\ ${u.join(' & ')} \\ ${v.join(' & ')} \end{bmatrix} = ${vec(cr)}$.`,
           r`$u \cdot (u \times v) = ${dot(u, cr)}$ and $v \cdot (u \times v) = ${dot(v, cr)}$.`, r`Area $= \|u \times v\| = \sqrt{${dot(cr, cr)}}$.`], facts: { u, v, cr, n2: dot(cr, cr) } },

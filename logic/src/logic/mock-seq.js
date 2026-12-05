@@ -334,3 +334,40 @@ export function makeCounterDesign(rnd) {
     refs: [['5.8', 'Design procedure (slides Ch5 Part 2, pp. 44–49)']],
   };
 }
+
+// Mano 6.2, week 14: one stored carry links successive one-bit additions.
+export function makeSerialAdder(rnd) {
+  const kind = rnd() < 0.5 ? 'D' : 'JK', n = rnd() < 0.5 ? 3 : 4;
+  const word = xs => xs.join(''), bits = v => v.toString(2).padStart(n, '0').split('').map(Number);
+  const A = bits(Math.floor(rnd() * 2 ** n)), B = bits(Math.floor(rnd() * 2 ** n)), initial = Math.floor(rnd() * 2);
+  const rows = Array.from({ length: 8 }, (_, m) => {
+    const Q = m >> 2, x = (m >> 1) & 1, y = m & 1;
+    const S = x ^ y ^ Q, next = (x & y) | (x & Q) | (y & Q);
+    const inputs = kind === 'D' ? [next] : Q ? ['X', next ? 0 : 1] : [next, 'X'];
+    return [Q, x, y, next, S, ...inputs];
+  });
+  let a = A.slice(), b = B.slice(), Q = initial;
+  const trace = Array.from({ length: n }, (_, i) => {
+    const x = a[n - 1], y = b[n - 1], before = Q, S = x ^ y ^ Q;
+    Q = (x & y) | (x & Q) | (y & Q);
+    a = [S, ...a.slice(0, -1)]; b = [0, ...b.slice(0, -1)];
+    return [i + 1, x, y, before, S, Q, word(a), word(b)];
+  });
+  const total = parseInt(word(a), 2) + Q * 2 ** n;
+  return {
+    stem: r`A serial adder uses a ${kind} flip-flop to store carry Q and two ${n}-bit right-shift registers. Initially $A=${word(A)}$, $B=${word(B)}$, and $Q=${initial}$. Let $x=SO_A$, $y=SO_B$. S enters SI_A and SI_B is zero. All memory elements use the same rising clock edge.`,
+    parts: [
+      { pts: 20, q: r`Write the complete state and excitation table over $(Q,x,y)$: next carry $Q^+$, sum S, and ${kind === 'D' ? 'D' : 'J and K'}. Use X for a JK input that does not matter.`,
+        a: [r`$${table(['Q', 'x', 'y', 'Q^+', 'S', ...(kind === 'D' ? ['D_Q'] : ['J_Q', 'K_Q'])], rows)}$`],
+        rubric: [[20, 'all eight state, output, and excitation rows']], facts: { kind: `serial-adder-${kind}` } },
+      { pts: 20, q: `Find minimal ${kind === 'D' ? 'D' : 'J and K'} input equations and the sum equation. State the wiring, reset rule, and required edge count.`,
+        a: [kind === 'D' ? r`$D_Q=xy+xQ+yQ$, $S=x\oplus y\oplus Q$.` : r`$J_Q=xy$, $K_Q=(x+y)'$, $S=x\oplus y\oplus Q$.`,
+          r`Connect S to SI_A; connect SO_A and SO_B to the adder inputs and Q to carry-in. Use one full adder and one D carry flip-flop for the D version; the JK version uses AND for J, NOR for K, and XOR for S. Clock A, B, and the carry flip-flop together for $${n}$ edges. Clear Q before a new independent sum; here use the given initial carry.`],
+        rubric: [[20, 'minimal equations, data paths, shared clock, reset, and edge count']], facts: {} },
+      { pts: 20, q: r`Trace all $${n}$ edges. Give x, y, old Q, S, new Q and both new register words. Read the full sum, including overflow.`,
+        a: [r`$${table(['\\text{edge}', 'x', 'y', 'Q', 'S', 'Q^+', 'A^+', 'B^+'], trace)}$`,
+          `Final $QA=${Q}${word(a)}$, so the full sum is $${total}$. The sum bits use Q before each edge.`],
+        rubric: [[20, 'every trace row and the full sum with the final carry']], facts: {} },
+    ], refs: [['6.2', 'Shift Registers']],
+  };
+}
