@@ -155,7 +155,7 @@ describe('bộ giải độc lập: mẫu khó D73 khớp clang', () => {
   it('mỗi mẫu khó trộn ít nhất 2 ý: có hàm ngoài main, struct, mảng 2 chiều, tệp hoặc bẫy kiểu dữ liệu', () => {
     for (const t of TEMPLATES.filter(x => x.level >= 2 && !x.theory)) {   // theory MCQ mixes ideas across its options; clang probes check them
       const src = t.src(t.params[0]);
-      const ideas = [/\b(?!main\b)\w+\([^;]*\)\s*\{/, /struct|typedef/, /\[\d*\]\[/, /FILE/, /\*\w+\+\+|\+\+\w*\)|\*\+\+/, /strcmp|strcat|strcpy|scanf/, /\(double\)|%zu|sizeof|'[A-Za-z0-9]'/, /void \*|\(\*\w+\)/, /\((const )?\w+ \*\w+[,)]/]
+      const ideas = [/\b(?!main\b)\w+\([^;]*\)\s*\{/, /struct|typedef/, /\[\d*\]\[/, /FILE/, /\*\w+\+\+|\+\+\w*\)|\*\+\+/, /strcmp|strcat|strcpy|scanf/, /\(double\)|%zu|sizeof|'[A-Za-z0-9]'/, /void \*|\(\*\w+\)/, /^#if(?:n?def)?\b/m, /^#define\s+\w+\(/m, /\((const )?\w+ \*\w+[,)]/]
         .filter(re => re.test(src)).length;
       expect(ideas, t.id).toBeGreaterThanOrEqual(2);
     }

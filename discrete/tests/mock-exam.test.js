@@ -41,10 +41,10 @@ describe('exam frame', () => {
       ex.questions.flatMap(q => q.parts).forEach(p => { if (p.facts.kind) kinds.add(p.facts.kind); if (p.facts.id) ids.add(p.facts.id); });
       ex.questions.forEach(q => q.refs.forEach(r => expect(r.sec, s).toBeTruthy()));
     }
-    expect([...kinds].sort()).toEqual(['annuity', 'benes', 'bigO', 'bounds', 'count-combination', 'count-division', 'count-product', 'doubling', 'euler', 'hanoi', 'linrec', 'mergesort', 'net', 'relation', 'tilde', 'walks']);
-    for (const id of ['tilde', 'bigO', 'theta', 'basecase', 'recursion', 'recurrence', 'closedform', 'divconq', 'chareq', 'sum-rule', 'product-rule', 'division-rule', 'pigeonhole', 'pascal', 'sqrt', 'recip', 'logn']) expect(ids.has(id), id).toBe(true);
+    expect([...kinds].sort()).toEqual(['annuity', 'benes', 'bigO', 'bounds', 'nonhomogeneous', 'repeated-root', 'doubling', 'euler', 'hanoi', 'linrec', 'mergesort', 'net', 'relation', 'tilde', 'walks'].sort());
+    for (const id of ['tilde', 'bigO', 'theta', 'basecase', 'recursion', 'recurrence', 'closedform', 'divconq', 'chareq', 'repeated', 'nonhom', 'guess', 'sqrt', 'recip', 'logn']) expect(ids.has(id), id).toBe(true);
   });
-  it('Beneš proof is favored: 30–50% of 200 seeds, all eight proofs appear; the weight is checked (mutation)', () => {
+  it('Beneš proof is favored: 30–50% of 200 seeds, all seven proofs appear; the weight is checked (mutation)', () => {
     const share = weight => {
       const ids = Array.from({ length: 200 }, (_, i) => makeProof(seededRandom(i * 7919 + 3), weight).parts[0].facts.id);
       return { frac: ids.filter(x => x === 'benes').length / ids.length, ids: new Set(ids) };
@@ -52,7 +52,7 @@ describe('exam frame', () => {
     const real = share(BENES_WEIGHT);
     expect(real.frac).toBeGreaterThanOrEqual(0.3);
     expect(real.frac).toBeLessThanOrEqual(0.5);
-    expect([...real.ids].sort()).toEqual(['benes', 'bigtheta', 'bounds', 'geometric', 'hanoiclosed', 'odd-sum', 'pascal-sum', 'walks']);
+    expect([...real.ids].sort()).toEqual(['benes', 'bigtheta', 'bounds', 'geometric', 'hanoiclosed', 'odd-sum', 'walks']);
     expect(BENES_WEIGHT).toBe(0.4);
     // mutation: weight 1 makes every proof Beneš, so the share bounds must fail
     expect(share(1).frac).toBeGreaterThan(0.5);
@@ -104,36 +104,6 @@ describe('answers match separate counting', () => {
     each('benes', b => expect(b.partner - b.port).toBe(b.N / 2));
   });
 
-  describe('counting rules', () => {
-    const fact = n => Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1);
-    const C = (n, k) => fact(n) / (fact(k) * fact(n - k));
-
-    it('product, division and combination answers match independent enumeration/formulas', () => {
-      each('count-product', f => {
-        let n = 0;
-        const visit = (left, seen) => {
-          if (!left) { n += +seen; return; }
-          for (let x = 0; x < f.alphabet; x++) visit(left - 1, seen || x === 0);
-        };
-        visit(f.length, false);
-        expect(f.value).toBe(n);
-      });
-      each('count-division', f => {
-        const total = f.repeated.reduce((a, b) => a + b, 0);
-        expect(f.value).toBe(fact(total) / f.repeated.reduce((p, n) => p * fact(n), 1));
-      });
-      each('count-combination', f => expect(f.value).toBe(C(f.n, f.k) - C(f.n - f.special, f.k)));
-    });
-
-    it('mutation: changing any counting answer is detected', () => {
-      each('count-product', f => expect(f.value + 1).not.toBe(f.alphabet ** f.length - (f.alphabet - 1) ** f.length));
-      each('count-division', f => {
-        const total = f.repeated.reduce((a, b) => a + b, 0);
-        expect(f.value + 1).not.toBe(fact(total) / f.repeated.reduce((p, n) => p * fact(n), 1));
-      });
-      each('count-combination', f => expect(f.value + 1).not.toBe(C(f.n, f.k) - C(f.n - f.special, f.k)));
-    });
-  });
   it('Euler answer: brute-force search for an Euler walk', () => {
     const euler = (edges, closed) => {
       const go = (v, used, start) => {

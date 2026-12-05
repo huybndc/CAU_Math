@@ -90,3 +90,28 @@ export function makeMemory(rnd) {
     refs: [['7.2', 'Random-Access Memory'], ['7.3', 'Memory Decoding'], ['7.5', 'Read-Only Memory']],
   };
 }
+
+// Mano 6.2, weeks 13–14: copy a word through one wire and preserve the source by rotation.
+export function makeSerialTransfer(rnd) {
+  const A = bits(Math.floor(rnd() * 16)), B = bits(Math.floor(rnd() * 16));
+  let a = A.slice(), b = B.slice();
+  const trace = Array.from({ length: 4 }, (_, i) => {
+    const serial = a[3];
+    a = [serial, ...a.slice(0, 3)]; b = [serial, ...b.slice(0, 3)];
+    return [i + 1, serial, word(a), word(b)];
+  });
+  return {
+    stem: r`Two 4-bit registers shift right on the same rising clock edge. Initially $A=${word(A)}$, $B=${word(B)}$. Copy A into B serially while restoring A after the transfer. SO is the rightmost bit; SI enters the leftmost bit.`,
+    parts: [
+      { pts: 10, q: 'Give both serial-input connections. Explain the common clock and shift enable.',
+        a: [r`Connect $SI_A=SO_A$ and $SI_B=SO_A$. Both registers sample the old SO_A at each common edge. Use input multiplexers to hold when disabled; keep the clock shared and do not gate it with arbitrary combinational logic.`],
+        rubric: [[10, 'both connections, old bit sampling, and common enabled edges']], facts: { kind: 'register-transfer' } },
+      { pts: 15, q: 'Give the outgoing bit and both register words after each of four edges.',
+        a: [r`$${table(['\\text{edge}', 'SO_A', 'A', 'B'], trace)}$`],
+        rubric: [[15, 'all four outgoing bits and both register traces']], facts: {} },
+      { pts: 15, q: 'How many edges are needed? Give the final words and explain what happens to the old B.',
+        a: [`After $4$ edges, $A=${word(A)}$ and $B=${word(A)}$. A returns to its initial word; B's old word is lost.`],
+        rubric: [[15, 'four edges, restored A, copied B, and loss of old B']], facts: {} },
+    ], refs: [['6.1', 'Registers'], ['6.2', 'Shift Registers']],
+  };
+}

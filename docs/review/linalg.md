@@ -1,39 +1,44 @@
-# Đề cương ôn cuối kỳ: Linear Algebra
+# Linear Algebra final review
 
-Sách: Gilbert Strang, *Introduction to Linear Algebra* (số mục theo bản 4th). Phạm vi lấy theo slide chương 4 và chương 5 của giáo và bài học trong vault. Giữa kỳ đã thi chương 1 đến 3.4, nên đề cuối kỳ ở đây chỉ lấy phần sau giữa kỳ. Ngày thi cuối kỳ chưa có thông báo chính thức; lịch dưới đây dùng mốc tạm là tuần 16 (2026-12-14 đến 2026-12-18).
+Reference: Gilbert Strang, *Introduction to Linear Algebra* (4th edition section numbers). The midterm covered Chapters 1–3.4. The final bank covers the later material approved in D75–D76. D78 checks the week 13–14 lesson notes against the existing bank. The week 14 source is the determinant geometry lesson of 2026-12-01, based on Chapter 5 slides, pages 20–31.
 
-Dạng đề: theo đề giữa kỳ thật, 200 điểm trong 120 phút. Mỗi câu nhiều ý, ý sau dùng kết quả ý trước. Đề cuối kỳ thật có thể thêm câu Đúng/Sai.
+## Topics and question forms
 
-## Chủ đề theo thứ tự
+| Topic | Sections | Exam work |
+|---|---|---|
+| Independence, basis, dimension | 3.5 | Solve Ax=0; basis from pivot columns; dimensions of matrix spaces |
+| Four subspaces | 3.6, 4.1 | Bases, dimensions, orthogonality; test membership in C(A) |
+| Line and subspace projections | 4.2 | Normal equations, projection matrix, error orthogonality |
+| Least squares | 4.3 | Fit a line; projected values and squared error |
+| Orthonormal bases and QR | 4.4 | Gram–Schmidt, QᵀQ=I, norm preservation, back substitution |
+| Determinants | 5.1–5.2 | Pivot formula, row exchanges, determinant rules, singular parameter |
+| Cofactors, inverse, Cramer | 5.2–5.3 | Sparse expansion; A⁻¹=Cᵀ/det A; replace columns to solve Ax=b |
+| Geometry, checked through W14 | 5.3 | Parallelogram and triangle area; cross product; signed triple product; box volume; coplanarity |
+| Eigenvalues and eigenvectors | 6.1 | Characteristic polynomial and eigenspace bases |
+| Diagonalization | 6.2 | AS=SΛ; A=SΛS⁻¹ |
 
-| # | Chủ đề | Mục sách | Dạng câu hay gặp |
-|---|---|---|---|
-| 1 | Độc lập và phụ thuộc tuyến tính | 3.5 | Giải $Ax=0$ để kiểm; tìm tổ hợp cho ra $0$ |
-| 2 | Span, basis, dimension | 3.5 | Basis của span là cột pivot của $A$; số chiều không gian ma trận (đối xứng, tam giác trên, đường chéo) |
-| 3 | Bốn subspace và số chiều | 3.6 | Basis và dim của $C(A)$, $C(A^T)$, $N(A)$, $N(A^T)$ từ $R$ |
-| 4 | Trực giao của bốn subspace | 4.1 | $N(A)\perp C(A^T)$, $N(A^T)\perp C(A)$; kiểm $b\in C(A)$ bằng $y^Tb=0$ |
-| 5 | Chiếu lên đường thẳng | 4.2 | $\hat x$, $p$, $P=aa^T/a^Ta$, $P^2=P$, $e\perp a$ |
-| 6 | Chiếu lên subspace | 4.2 | Phương trình chuẩn, $p$, $e$, $P=A(A^TA)^{-1}A^T$ |
-| 7 | Bình phương tối thiểu | 4.3 | Khớp đường $C+Dt$; $\hat C,\hat D$; $p$, $e$, $\|e\|^2$; $e\in N(A^T)$ |
-| 8 | Cơ sở trực chuẩn, Gram–Schmidt, $A=QR$ | 4.4 | Các bước Gram–Schmidt; $Q^TQ=I$, $\|Qx\|=\|x\|$; $R=Q^TA$; giải $Rx=Q^Tb$ |
-| 9 | Tính chất của định thức, công thức pivot | 5.1–5.2 | $\det$ bằng khử; $\det(2A)$, $\det(A^{-1})$, $\det(A^TA)$; tìm $c$ để ma trận suy biến |
-| 10 | Cofactor, ma trận nghịch đảo, quy tắc Cramer | 5.2–5.3 | Khai triển theo hàng; $A^{-1}=C^T/\det A$; giải $Ax=b$ bằng Cramer |
-| 11 | Diện tích, thể tích, tích có hướng | 5.3 | Diện tích tam giác bằng định thức; $u\times v$; tích hỗn hợp; công thức lớn 6 số hạng |
-| 12 | Trị riêng và vector riêng | 6.1 | Lập $\det(A-\lambda I)$; tìm trị riêng; giải $(A-\lambda I)v=0$ |
-| 13 | Chéo hóa | 6.2 | Lập $S$ từ các vector riêng; kiểm $AS=S\Lambda$; viết $A=S\Lambda S^{-1}$ |
+## Week 14 geometry
 
-Đã thêm ngày 2026-11-24: trị riêng, vector riêng và chéo hóa (chương 6).
+For planar edge vectors (a,b) and (c,d), the parallelogram area is |ad−bc|. A triangle has half that area. For three arbitrary planar vertices, translate the first vertex to the origin and use the two edge vectors, or use the 3×3 determinant with a final column of ones.
 
-## Lịch ôn (tuần 12 bắt đầu 2026-11-16)
+In three dimensions, u×v is a vector perpendicular to both u and v. Its length is the parallelogram area. Reversing the inputs reverses the vector. The scalar (u×v)·w equals the determinant with rows u, v, w. Its absolute value is the box volume. A zero triple product means the three vectors are coplanar.
 
-| Tuần | Từ ngày | Ôn | Làm |
-|---|---|---|---|
-| 12 | 11-16 | Chủ đề 1–2: độc lập, basis, dimension | 1 đề Exlab, chỉ làm câu 1 |
-| 13 | 11-23 | Chủ đề 3–4: bốn subspace, trực giao | 1 đề Exlab, chỉ làm câu 2 |
-| 14 | 11-30 | Chủ đề 5–11: phép chiếu, bình phương tối thiểu, Gram–Schmidt, định thức | 1 đề Exlab, làm câu 1, 3, 4, 5 |
-| 15 | 12-07 | Điểm yếu của tuần 12–14 | 2 đề Exlab trọn vẹn, bấm giờ 120 phút |
-| 16 | 12-14 | Thi (ngày chưa rõ) | Xem lại bảng công thức và các ý đã sai |
+The existing geometry template already covered triangle area, cross product, triple product, box volume, and coplanarity. D78 adds a direct 2×2 determinant for the parallelogram built from the same triangle edges. It keeps the question's 45 points. The independent oracle reads the printed vertices and vectors. It checks areas with a Gram determinant and volumes with a permutation sum. Mutations change printed results and must fail those checks.
 
-## Đề Exlab
+## Exlab exam
 
-Mỗi mã đề cho 5 câu, 200 điểm, 120 phút. Câu 1 (35) chọn độc lập, định thức, hoặc trị riêng và vector riêng. Câu 2 (50) luôn là bốn subspace. Câu 3 (30) chọn chiếu lên đường thẳng hoặc Cramer. Câu 4 (40) chọn chiếu lên mặt phẳng hoặc Gram–Schmidt. Câu 5 (45) chọn bình phương tối thiểu hoặc diện tích và thể tích. Số câu, điểm và thời gian không đổi. Đây là đề tự soạn, không phải đề thật của giáo.
+Each exam has 5 questions, 200 points, and 120 minutes.
+
+| Slot | Points | Forms |
+|---|---|---|
+| 1 | 35 | Independence, determinant, or eigenvalues |
+| 2 | 50 | Four subspaces |
+| 3 | 30 | Line projection or Cramer |
+| 4 | 40 | Plane projection or Gram–Schmidt |
+| 5 | 45 | Least squares or determinant geometry |
+
+These are original practice exams, not the lecturer's exam. The week 14 notes place the next eigenvalue lesson later; D78 retains the previously approved Chapter 6 bank and adds no new Chapter 6 material.
+
+## Review order
+
+Review subspaces and projections, then QR, determinants and Cramer. For week 14, practice translated triangles, negative signed determinants, and flat boxes. Finish with eigenvalue work already in the bank and a full 120-minute exam. Check each failed calculation against its defining identity.
